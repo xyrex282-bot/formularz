@@ -1,0 +1,428 @@
+﻿<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formularz Targowy</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 900px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            width: 100%;
+            background-color: #007BFF;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+            button:hover {
+                background-color: #0056b3;
+            }
+
+        #downloadBtn {
+            background-color: #28a745;
+        }
+
+            #downloadBtn:hover {
+                background-color: #218838;
+            }
+
+        #showDataBtn {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+            #showDataBtn:hover {
+                background-color: #e0a800;
+            }
+
+        #clearDataBtn {
+            background-color: #dc3545;
+        }
+
+            #clearDataBtn:hover {
+                background-color: #c82333;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        /* Komunikat o błędzie */
+        #storageWarning {
+            display: none;
+            color: #b30000;
+            background: #ffe6e6;
+            border: 1px solid #b30000;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+
+                thead tr {
+                    position: absolute;
+                    top: -9999px;
+                    left: -9999px;
+                }
+
+            tr {
+                border: 1px solid #ccc;
+                margin-bottom: 15px;
+            }
+
+            td {
+                border: none;
+                border-bottom: 1px solid #eee;
+                position: relative;
+                padding-left: 50%;
+            }
+
+                td:before {
+                    position: absolute;
+                    top: 10px;
+                    left: 6px;
+                    width: 45%;
+                    padding-right: 10px;
+                    white-space: nowrap;
+                    font-weight: bold;
+                }
+
+                td:nth-of-type(1):before {
+                    content: "Imię i nazwisko";
+                }
+
+                td:nth-of-type(2):before {
+                    content: "Ilość Ha";
+                }
+
+                td:nth-of-type(3):before {
+                    content: "Nr tel";
+                }
+
+                td:nth-of-type(4):before {
+                    content: "Kod pocztowy";
+                }
+
+                td:nth-of-type(5):before {
+                    content: "Opis";
+                }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="formContainer" class="container">
+        <div id="storageWarning">⚠️ Brak dostępu do pamięci przeglądarki. Dane nie zostaną zapisane!</div>
+
+        <h1>MeteoTrack formularz</h1>
+        <div class="form-group">
+            <label for="name">Imię i nazwisko</label>
+            <input type="text" id="name" name="name">
+        </div>
+        <div class="form-group">
+            <label for="ha">Ilość Ha</label>
+            <input type="number" id="ha" name="ha">
+        </div>
+        <div class="form-group">
+            <label for="tel">Nr tel</label>
+            <input type="tel" id="tel" name="tel">
+        </div>
+        <div class="form-group">
+            <label for="zipcode">Kod pocztowy</label>
+            <input type="text" id="zipcode" name="zipcode" placeholder="np. 00-000">
+        </div>
+        <div class="form-group">
+            <label for="description">Opis</label>
+            <textarea id="description" name="description"></textarea>
+        </div>
+        <button id="saveBtn">Zapisz i wyczyść formularz</button>
+        <button id="showDataBtn">Pokaż dane</button>
+    </div>
+
+    <div id="dataContainer" class="container" style="display: none;">
+        <h1>Zebrane Dane</h1>
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>Imię i nazwisko</th>
+                    <th>Ilość Ha</th>
+                    <th>Nr tel</th>
+                    <th>Kod pocztowy</th>
+                    <th>Opis</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+        <button id="downloadBtn">Pobierz dane (plik CSV)</button>
+        <button id="clearDataBtn">Wyczyść wszystko</button>
+        <button id="backBtn">Wróć do formularza</button>
+    </div>
+
+    <script>
+        function showStorageWarning(message) {
+            const warning = document.getElementById('storageWarning');
+            warning.innerText = message;
+            warning.style.display = "block";
+        }
+
+        function isLocalStorageAvailable() {
+            try {
+                const test = 'test';
+                localStorage.setItem(test, test);
+                localStorage.removeItem(test);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function checkIOSAndNotify() {
+            const isIOS = /iPhone|iPod|iPad/.test(navigator.userAgent);
+
+            if (!isLocalStorageAvailable()) {
+                let message = "⚠️ Brak dostępu do pamięci przeglądarki. Dane nie będą zapisane.";
+                if (isIOS) {
+                    message += "\n\nNa iPhonie najczęściej oznacza to włączony tryb prywatny lub blokadę danych witryn. " +
+                        "Aby zapisywać dane:\n" +
+                        "1. Wyjdź z trybu prywatnego (ikona kart -> wyłącz 'Prywatne').\n" +
+                        "2. Sprawdź: Ustawienia > Safari > Zaawansowane > Dane witryn.";
+                }
+                showStorageWarning(message);
+            }
+        }
+
+        const password = "1234";
+        const dataKey = "collectedData";
+
+        function saveData() {
+            if (!isLocalStorageAvailable()) {
+                alert("Nie można zapisać danych – brak dostępu do pamięci przeglądarki.");
+                return;
+            }
+
+            try {
+                const name = document.getElementById('name').value;
+                const ha = document.getElementById('ha').value;
+                const tel = document.getElementById('tel').value;
+                const zipcode = document.getElementById('zipcode').value;
+                const description = document.getElementById('description').value;
+
+                if (name === "" && ha === "" && tel === "" && zipcode === "" && description === "") {
+                    alert("Proszę wypełnić przynajmniej jedno pole.");
+                    return;
+                }
+
+                const dataEntry = { name, ha, tel, zipcode, description };
+                let collectedData = JSON.parse(localStorage.getItem(dataKey)) || [];
+                collectedData.push(dataEntry);
+                localStorage.setItem(dataKey, JSON.stringify(collectedData));
+
+                clearForm();
+                alert("Dane klienta zostały zapisane!");
+            } catch (e) {
+                alert("⚠️ Błąd przy zapisie danych (brak dostępu do pamięci).");
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('name').value = '';
+            document.getElementById('ha').value = '';
+            document.getElementById('tel').value = '';
+            document.getElementById('zipcode').value = '';
+            document.getElementById('description').value = '';
+        }
+
+        function toggleDataView() {
+            if (!isLocalStorageAvailable()) {
+                alert("Nie można wyświetlić danych – brak dostępu do pamięci przeglądarki.");
+                return;
+            }
+
+            const formContainer = document.getElementById('formContainer');
+            const dataContainer = document.getElementById('dataContainer');
+
+            if (formContainer.style.display !== "none") {
+                const enteredPassword = prompt("Wpisz hasło, aby zobaczyć dane:");
+                if (enteredPassword === password) {
+                    formContainer.style.display = "none";
+                    dataContainer.style.display = "block";
+                    updateDataTable();
+                } else if (enteredPassword !== null) {
+                    alert("Niepoprawne hasło!");
+                }
+            } else {
+                formContainer.style.display = "block";
+                dataContainer.style.display = "none";
+            }
+        }
+
+        function updateDataTable() {
+            const dataTableBody = document.querySelector("#dataTable tbody");
+            dataTableBody.innerHTML = "";
+            let collectedData = [];
+
+            try {
+                collectedData = JSON.parse(localStorage.getItem(dataKey)) || [];
+            } catch (e) {
+                collectedData = [];
+            }
+
+            if (collectedData.length === 0) {
+                const row = dataTableBody.insertRow();
+                const cell = row.insertCell(0);
+                cell.colSpan = 5;
+                cell.innerText = "Brak danych do wyświetlenia.";
+                return;
+            }
+
+            collectedData.forEach(data => {
+                const row = dataTableBody.insertRow();
+                row.insertCell(0).innerText = data.name;
+                row.insertCell(1).innerText = data.ha;
+                row.insertCell(2).innerText = data.tel;
+                row.insertCell(3).innerText = data.zipcode;
+                row.insertCell(4).innerText = data.description;
+            });
+        }
+
+        function downloadFile() {
+            let collectedData = [];
+            try {
+                collectedData = JSON.parse(localStorage.getItem(dataKey)) || [];
+            } catch (e) {
+                collectedData = [];
+            }
+
+            if (collectedData.length === 0) {
+                alert("Brak danych do zapisania.");
+                return;
+            }
+
+            const headers = ["Imię i nazwisko", "Ilość Ha", "Nr tel", "Kod pocztowy", "Opis"];
+            let csvContent = headers.join(";") + "\n";
+
+            collectedData.forEach(data => {
+                const row = [
+                    `"${(data.name || "").replace(/"/g, '""')}"`,
+                    data.ha || "",
+                    `"${(data.tel || "").replace(/"/g, '""')}"`,
+                    `"${(data.zipcode || "").replace(/"/g, '""')}"`,
+                    `"${(data.description || "").replace(/"/g, '""')}"`,
+                ];
+                csvContent += row.join(";") + "\n";
+            });
+
+            const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csvContent], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `dane_z_targow_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function clearAllData() {
+            if (confirm("Czy na pewno chcesz wyczyścić wszystkie zgromadzone dane? Tej operacji nie można cofnąć!")) {
+                try {
+                    localStorage.removeItem(dataKey);
+                } catch (e) {
+                    alert("⚠️ Brak dostępu do pamięci – nie można usunąć danych.");
+                }
+                updateDataTable();
+                alert("Wszystkie dane zostały usunięte!");
+            }
+        }
+
+        // Przypinanie zdarzeń
+        window.addEventListener("load", () => {
+            checkIOSAndNotify();
+
+            document.getElementById("saveBtn").addEventListener("click", saveData);
+            document.getElementById("showDataBtn").addEventListener("click", toggleDataView);
+            document.getElementById("downloadBtn").addEventListener("click", downloadFile);
+            document.getElementById("clearDataBtn").addEventListener("click", clearAllData);
+            document.getElementById("backBtn").addEventListener("click", toggleDataView);
+        });
+    </script>
+
+</body>
+</html>
